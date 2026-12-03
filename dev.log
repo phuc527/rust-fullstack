@@ -46,3 +46,11 @@
 [server] Server running at `http://127.0.0.1:8000`. Press Ctrl+C to stop.
 [server] GET     200  /  76.1ms
 [server] GET     200  /login  30.3ms
+[server] GET     200  /login  14.8ms
+[server] GET     499  /favicon.ico  4.9ms
+[server] POST    302  /login  725.1ms
+[server] GET     200  /  18.2ms
+[server] GET     200  /shows/1  26.9ms
+[server] POST    302  /shows/1/orders  69.7ms
+[server] GET     200  /shows/1  58.2ms
+[server] GET     200  /login  22.2ms
