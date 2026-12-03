@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{registrations, seat_bookings, sessions, shows, welcome};
+use crate::http::handlers::{orders, registrations, seat_bookings, sessions, shows, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", shows::index);
@@ -25,6 +25,7 @@ pub fn routes(route: &mut Router) {
 
     // Phải đăng nhập ≈ Express: app.use('/seats', requireAuth). Khách → redirect /login.
     route.middleware(Authenticate).group(|route| {
+        route.post("/shows/{show}/orders", orders::store);
         route.post("/seats/{seat}/booking", seat_bookings::store);
         route.delete("/seats/{seat}/booking", seat_bookings::destroy);
         route.post("/logout", sessions::destroy);

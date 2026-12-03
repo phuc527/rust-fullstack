@@ -1,0 +1,48 @@
+
+> dev
+> concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta "npm run dev:server" "npm run dev:queue" "npm run dev:vite"
+
+[server] 
+[server] > dev:server
+[server] > nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec "cargo run"
+[server] 
+[queue] 
+[queue] > dev:queue
+[queue] > nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec "cargo run --quiet -- queue:work"
+[queue] 
+[vite] 
+[vite] > dev:vite
+[vite] > vp dev
+[vite] 
+[server] [33m[nodemon] 3.1.11[39m
+[server] [33m[nodemon] to restart at any time, enter `rs`[39m
+[server] [33m[nodemon] watching path(s): src\**\* database\migrations\**\* database\schema\**\* Cargo.toml Cargo.lock .env[39m
+[server] [33m[nodemon] watching extensions: rs,sql,toml,lock,env[39m
+[server] [32m[nodemon] starting `cargo run`[39m
+[queue] [33m[nodemon] 3.1.11[39m
+[queue] [33m[nodemon] to restart at any time, enter `rs`[39m
+[queue] [33m[nodemon] watching path(s): src\**\* database\migrations\**\* database\schema\**\* Cargo.toml Cargo.lock .env[39m
+[queue] [33m[nodemon] watching extensions: rs,sql,toml,lock,env[39m
+[queue] [32m[nodemon] starting `cargo run --quiet -- queue:work`[39m
+[server]     Blocking waiting for file lock on package cache
+[vite] Inertia SSR dev endpoint: /__inertia_ssr
+[vite] [2m4:54:29 PM[22m [36m[1m[vite+][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+[server]     Blocking waiting for file lock on package cache
+[vite] Warming up Inertia SSR module graph...
+[vite] 
+[vite]   [34m[1mVITE+[22m v1.8.0[39m  [2mready in [0m[1m435[22m[2m[0m ms[22m
+[vite] 
+[vite]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[vite] 
+[vite]   [31m[1mLARAVEL[22m [39m  [2mplugin[22m [1mv3.2.0[22m
+[vite] 
+[vite]   [32m➜[39m  [1mAPP_URL[22m: [36mhttp://localhost:[1m8000[22m[39m
+[server]     Blocking waiting for file lock on package cache
+[server]     Blocking waiting for file lock on build directory
+[vite] Inertia SSR module graph warmed up
+[queue] Processing jobs from `database:default`. Press Ctrl+C to stop.
+[server]     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.43s
+[server]      Running `target\debug\seatly.exe`
+[server] Server running at `http://127.0.0.1:8000`. Press Ctrl+C to stop.
+[server] GET     200  /  76.1ms
+[server] GET     200  /login  30.3ms

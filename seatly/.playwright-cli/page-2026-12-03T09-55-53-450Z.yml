@@ -1,0 +1,32 @@
+- generic [ref=e22]:
+  - banner [ref=e23]:
+    - navigation [ref=e24]:
+      - link "Seatly" [ref=e25] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e26]:
+        - generic [ref=e27]: Test User
+        - button "Đăng xuất" [ref=e28] [cursor=pointer]
+  - main [ref=e29]:
+    - heading "Suất chiếu" [level=1] [ref=e30]
+    - list [ref=e31]:
+      - listitem [ref=e32]:
+        - 'link "Dune: Phần Ba lúc 18:54 Thứ Năm, 3 tháng 12, 2026 Còn 48 ghế" [ref=e33] [cursor=pointer]':
+          - /url: /shows/1
+          - generic [ref=e34]:
+            - generic [ref=e35]: "Dune: Phần Ba"
+            - generic [ref=e36]: lúc 18:54 Thứ Năm, 3 tháng 12, 2026
+          - generic [ref=e37]: Còn 48 ghế
+      - listitem [ref=e38]:
+        - link "Lật Mặt 8 lúc 16:54 Thứ Sáu, 4 tháng 12, 2026 Còn 48 ghế" [ref=e39] [cursor=pointer]:
+          - /url: /shows/2
+          - generic [ref=e40]:
+            - generic [ref=e41]: Lật Mặt 8
+            - generic [ref=e42]: lúc 16:54 Thứ Sáu, 4 tháng 12, 2026
+          - generic [ref=e43]: Còn 48 ghế
+      - listitem [ref=e44]:
+        - link "Inside Out 3 lúc 16:54 Thứ Bảy, 5 tháng 12, 2026 Còn 48 ghế" [ref=e45] [cursor=pointer]:
+          - /url: /shows/3
+          - generic [ref=e46]:
+            - generic [ref=e47]: Inside Out 3
+            - generic [ref=e48]: lúc 16:54 Thứ Bảy, 5 tháng 12, 2026
+          - generic [ref=e49]: Còn 48 ghế

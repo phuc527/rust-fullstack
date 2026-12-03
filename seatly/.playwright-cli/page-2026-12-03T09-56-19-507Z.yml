@@ -1,0 +1,73 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - navigation [ref=f1e5]:
+      - link "Seatly" [ref=f1e6] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f1e7]:
+        - generic [ref=f1e8]: Test User
+        - button "Đăng xuất" [ref=f1e9] [cursor=pointer]
+  - main [ref=f1e10]:
+    - link "← Tất cả suất chiếu" [ref=f1e11] [cursor=pointer]:
+      - /url: /
+    - 'heading "Dune: Phần Ba" [level=1] [ref=f1e12]'
+    - paragraph [ref=f1e13]: lúc 18:54 Thứ Năm, 3 tháng 12, 2026 · 90.000 ₫/ghế
+    - status [ref=f1e77]: Đã đặt A2, A3 — tổng 180000 đ
+    - list [ref=f1e14]:
+      - listitem [ref=f1e15]: Trống
+      - listitem [ref=f1e17]: Đang giữ
+      - listitem [ref=f1e19]: Đã đặt
+    - generic [ref=f1e21]: MÀN HÌNH
+    - generic [ref=f1e22]:
+      - button "A1 — Trống" [ref=f1e23] [cursor=pointer]: A1
+      - button "A2 — Đã đặt" [ref=f1e78] [cursor=pointer]: A2
+      - button "A3 — Đã đặt" [ref=f1e79] [cursor=pointer]: A3
+      - button "A4 — Trống" [ref=f1e26] [cursor=pointer]: A4
+      - button "A5 — Trống" [ref=f1e27] [cursor=pointer]: A5
+      - button "A6 — Trống" [ref=f1e28] [cursor=pointer]: A6
+      - button "A7 — Trống" [ref=f1e29] [cursor=pointer]: A7
+      - button "A8 — Trống" [ref=f1e30] [cursor=pointer]: A8
+      - button "A9 — Trống" [ref=f1e31] [cursor=pointer]: A9
+      - button "A10 — Trống" [ref=f1e32] [cursor=pointer]: A10
+      - button "B1 — Trống" [ref=f1e33] [cursor=pointer]: B1
+      - button "B2 — Trống" [ref=f1e34] [cursor=pointer]: B2
+      - button "B3 — Trống" [ref=f1e35] [cursor=pointer]: B3
+      - button "B4 — Trống" [ref=f1e36] [cursor=pointer]: B4
+      - button "B5 — Trống" [ref=f1e37] [cursor=pointer]: B5
+      - button "B6 — Trống" [ref=f1e38] [cursor=pointer]: B6
+      - button "B7 — Trống" [ref=f1e39] [cursor=pointer]: B7
+      - button "B8 — Trống" [ref=f1e40] [cursor=pointer]: B8
+      - button "B9 — Trống" [ref=f1e41] [cursor=pointer]: B9
+      - button "B10 — Trống" [ref=f1e42] [cursor=pointer]: B10
+      - button "C1 — Trống" [ref=f1e43] [cursor=pointer]: C1
+      - button "C2 — Trống" [ref=f1e44] [cursor=pointer]: C2
+      - button "C3 — Trống" [ref=f1e45] [cursor=pointer]: C3
+      - button "C4 — Trống" [ref=f1e46] [cursor=pointer]: C4
+      - button "C5 — Đang giữ" [disabled] [ref=f1e47]: C5
+      - button "C6 — Đang giữ" [disabled] [ref=f1e48]: C6
+      - button "C7 — Trống" [ref=f1e49] [cursor=pointer]: C7
+      - button "C8 — Trống" [ref=f1e50] [cursor=pointer]: C8
+      - button "C9 — Trống" [ref=f1e51] [cursor=pointer]: C9
+      - button "C10 — Trống" [ref=f1e52] [cursor=pointer]: C10
+      - button "D1 — Trống" [ref=f1e53] [cursor=pointer]: D1
+      - button "D2 — Trống" [ref=f1e54] [cursor=pointer]: D2
+      - button "D3 — Trống" [ref=f1e55] [cursor=pointer]: D3
+      - button "D4 — Trống" [ref=f1e56] [cursor=pointer]: D4
+      - button "D5 — Trống" [ref=f1e57] [cursor=pointer]: D5
+      - button "D6 — Trống" [ref=f1e58] [cursor=pointer]: D6
+      - button "D7 — Trống" [ref=f1e59] [cursor=pointer]: D7
+      - button "D8 — Trống" [ref=f1e60] [cursor=pointer]: D8
+      - button "D9 — Trống" [ref=f1e61] [cursor=pointer]: D9
+      - button "D10 — Trống" [ref=f1e62] [cursor=pointer]: D10
+      - button "E1 — Trống" [ref=f1e63] [cursor=pointer]: E1
+      - button "E2 — Trống" [ref=f1e64] [cursor=pointer]: E2
+      - button "E3 — Trống" [ref=f1e65] [cursor=pointer]: E3
+      - button "E4 — Trống" [ref=f1e66] [cursor=pointer]: E4
+      - button "E5 — Trống" [ref=f1e67] [cursor=pointer]: E5
+      - button "E6 — Trống" [ref=f1e68] [cursor=pointer]: E6
+      - button "E7 — Trống" [ref=f1e69] [cursor=pointer]: E7
+      - button "E8 — Trống" [ref=f1e70] [cursor=pointer]: E8
+      - button "E9 — Trống" [ref=f1e71] [cursor=pointer]: E9
+      - button "E10 — Trống" [ref=f1e72] [cursor=pointer]: E10
+    - generic [ref=f1e73]:
+      - paragraph [ref=f1e74]: Chọn ghế trống để đặt
+      - button "Đặt vé" [disabled] [ref=f1e75]

@@ -14,6 +14,9 @@ pub struct Seat {
     pub number: i32,
     #[default]
     pub status: SeatStatus,
+    // Option<i64> ≈ `number | null` trong TS: ghế trống chưa thuộc đơn nào.
+    #[default]
+    pub order_id: Option<i64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -50,7 +53,12 @@ impl Seat {
                 return Ok(Err(error));
             }
 
-            update!(seat { status: to }).await?;
+            // Đặt/gỡ lẻ từng ghế không thuộc đơn nào → luôn xóa order_id.
+            update!(seat {
+                status: to,
+                order_id: None
+            })
+            .await?;
             Ok(Ok(seat))
         })
         .await
@@ -84,6 +92,8 @@ pub enum BookingError {
     AlreadyBooked(String),
     #[error("Ghế {0} chưa được đặt")]
     NotBooked(String),
+    #[error("Có ghế không thuộc suất chiếu này")]
+    WrongShow,
 }
 
 // enum ≈ TS union 'free' | 'held' | 'booked', nhưng `match` bắt buộc xử lý đủ mọi trường hợp.

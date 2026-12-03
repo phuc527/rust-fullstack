@@ -10,6 +10,9 @@ pub struct Show {
     pub id: i64,
     pub title: String,
     pub starts_at: Timestamp,
+    // Giá 1 ghế (VND). #[default] → tạo suất không ghi giá thì lấy mặc định của DB (90.000).
+    #[default]
+    pub price: i32,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 

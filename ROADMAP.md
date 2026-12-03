@@ -20,7 +20,7 @@ nvm use 26.13.1   # Node LTS mới
 | 5 ✅ | Transaction + khóa hàng chống đặt trùng | Optimistic UI + rollback | transaction, concurrency | ⭐⭐⭐ |
 | 6 ✅ | Model `Show` (suất chiếu) 1-n `Seat` | Danh sách suất → sơ đồ ghế | relationships, generics | ⭐⭐⭐ |
 | 7 ✅ | Đăng ký / đăng nhập (auth có sẵn) | Form login | `Authenticated<User>`, policy | ⭐⭐⭐ |
-| 8 | Validation `Valid<T>`, đặt nhiều ghế 1 order | Giỏ ghế, tổng tiền | `#[laravel::input]`, collections | ⭐⭐⭐ |
+| 8 ✅ | Validation `Valid<T>`, đặt nhiều ghế 1 order | Giỏ ghế, tổng tiền | `#[laravel::input]`, collections | ⭐⭐⭐ |
 | 9 | "Vé của tôi" + policy chỉ chủ vé được gỡ | Trang vé của tôi | authorization, traits | ⭐⭐⭐ |
 | 10 | Hold ghế 5 phút + queued job nhả ghế | Đồng hồ đếm ngược | queues, scheduling | ⭐⭐⭐⭐ |
 | 11 | Broadcasting: ghế realtime | Ghế cập nhật giữa các tab | events, channels | ⭐⭐⭐⭐ |
