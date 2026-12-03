@@ -3,7 +3,7 @@
 **Kết quả:** `http://127.0.0.1:8000/seats` hiện lưới 5×10 ghế (A1 → E10) lấy từ Postgres.
 
 ```sh
-cd days/day01
+cd seatly
 cp .env.example .env    # sửa DATABASE_URL=postgres://postgres:postgres@127.0.0.1/laravel
 laravel key:generate    # lần đầu
 laravel migrate

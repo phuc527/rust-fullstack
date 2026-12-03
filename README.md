@@ -1,43 +1,36 @@
 # Learn Rust — Seatly
 
-Học Rust fullstack bằng cách xây **Seatly** (app đặt ghế rạp/sự kiện), mỗi ngày một bản nâng cấp chạy được.
+Học Rust fullstack bằng cách xây **Seatly** (app đặt ghế rạp/sự kiện). Một project duy nhất, mỗi ngày nâng cấp thêm.
 
-- **Backend:** Axum
-- **Frontend:** Leptos (Rust → WebAssembly)
-- **Chạy:** Docker Compose (nginx phục vụ frontend + proxy `/api` sang backend)
+- **Framework:** Laravel for Rust (beta), mô hình MVC
+- **Frontend:** Inertia + React/TS + Tailwind
+- **DB:** Postgres chạy bằng Docker
 
 Lộ trình chi tiết: [ROADMAP.md](ROADMAP.md)
 
 ## Cấu trúc
 ```
-days/
-  day01/   hello fullstack: /api/health
-  day02/   lưới ghế: struct, Vec, serde
-  ...
-    api/   Axum backend
-    web/   Leptos frontend
-    docker-compose.yml
-    README.md   ← đọc trước: khái niệm mới, so với Node, câu tự kiểm tra
+seatly/
+  src/models/            Model (M)
+  src/http/handlers/     Controller (C)
+  resources/js/pages/    View (V) — trang React
+  src/routes/web.rs      route
+  database/migrations/   migration
+  tests/                 feature test
+  docs/dayXX.md          ← đọc trước: phần mới của từng ngày, so với Node, câu tự kiểm tra
 ```
-Mỗi `dayXX` là bản đầy đủ, độc lập — có thể chạy bất kỳ ngày nào.
 
 ## Chạy
 ```sh
-cd days/day02
-docker compose up --build    # mở http://localhost:8080
-docker compose down          # tắt trước khi chạy ngày khác (cùng cổng 8080)
+docker start seatly-pg     # Postgres (tạo lần đầu: xem ROADMAP.md)
+nvm use 26.13.1
+cd seatly
+laravel migrate
+npm run dev                # BE + queue + Vite → http://127.0.0.1:8000
 ```
 
-## Chạy local (không Docker)
-```sh
-# backend
-cd days/day02/api && cargo run
-
-# frontend (cài 1 lần: rustup target add wasm32-unknown-unknown && cargo install trunk)
-cd days/day02/web && trunk serve --proxy-backend=http://localhost:3000/api
-```
+Test: `cd seatly && cargo test`
 
 ## Yêu cầu
-- Rust (rustup) — `rustc --version`
-- Docker Desktop
-- VS Code + rust-analyzer
+- Rust ≥ 1.99, Node 26, Docker Desktop
+- Laravel CLI: `powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"`

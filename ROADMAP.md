@@ -1,7 +1,7 @@
 # Seatly — học Rust fullstack với Laravel for Rust (beta)
 
-Mỗi ngày = 1 thư mục `days/dayXX/`, là một app Laravel for Rust **đầy đủ**, copy từ ngày trước rồi thêm phần mới.
-Cách học: đọc `README.md` của ngày → đọc code → `laravel dev` → trả lời "Tự kiểm tra".
+Một project duy nhất `seatly/`, mỗi ngày nâng cấp code trên chính nó. Ghi chú từng ngày ở `seatly/docs/dayXX.md`.
+Cách học: đọc `docs/dayXX.md` → xem diff/code → `npm run dev` → trả lời "Tự kiểm tra".
 
 Stack: **Laravel for Rust** (MVC: model · handler · Inertia page) · **Inertia + React/TS + Tailwind** · **Postgres (Docker)**
 
@@ -14,7 +14,7 @@ nvm use 26.13.1   # Node LTS mới
 | Day | Backend (Rust) | Frontend (Inertia React) | Khái niệm chính | Level |
 |---|---|---|---|---|
 | 1 ✅ | Migration `seats`, model `Seat`, seeder 5×10, `GET /seats` | Trang lưới ghế | MVC, `#[model]`, migration, seeder, `async`/`?` | ⭐ |
-| 2 | `enum SeatStatus` (cột enum) | Màu theo trạng thái + chú thích | enum, `match`, serde | ⭐⭐ |
+| 2 ✅ | `enum SeatStatus` (cột enum) | Màu theo trạng thái + chú thích | enum, `match`, serde | ⭐⭐ |
 | 3 | `POST /seats/{seat}/booking` (sub-resource), route model binding | Click ghế → đặt (`router.post`) | ownership, borrow, `Result` | ⭐⭐ |
 | 4 | Gỡ đặt (`DELETE`), lỗi 409/404 qua `abort` | Flash lỗi | error handling, `?`, trait | ⭐⭐ |
 | 5 | Transaction + khóa hàng chống đặt trùng | Optimistic UI + rollback | transaction, concurrency | ⭐⭐⭐ |
@@ -29,4 +29,4 @@ nvm use 26.13.1   # Node LTS mới
 | 14 | Admin: tạo suất chiếu, phân quyền | Trang admin | enum role, gates | ⭐⭐⭐⭐ |
 | 15 | Build production + Docker image | SSR (`INERTIA_SSR`) | deploy | ⭐⭐⭐⭐ |
 
-Mỗi ngày nhắn **"ngày kế"** → tạo `days/dayXX/` từ ngày trước + README giải thích phần mới.
+Mỗi ngày nhắn **"ngày kế"** → nâng cấp `seatly/` + thêm `docs/dayXX.md` giải thích phần mới.
