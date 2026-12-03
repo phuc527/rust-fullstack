@@ -18,14 +18,19 @@ const STATUS: Record<SeatStatus, { label: string; className: string }> = {
     booked: { label: 'Đã đặt', className: 'border-red-600 bg-red-600 text-white' },
 };
 
-// router.post: Inertia gửi request, handler redirect back → trang tự nhận props mới (ghế đổi màu).
-// ≈ fetch POST rồi refetch danh sách, nhưng không phải tự viết.
-function book(seat: Seat) {
-    router.post(`/seats/${seat.id}/booking`, {}, { preserveScroll: true });
+// Ghế trống → POST (đặt), ghế đã đặt → DELETE (gỡ). Handler redirect back → trang tự nhận props mới.
+// ≈ fetch POST/DELETE rồi refetch danh sách, nhưng không phải tự viết.
+function toggle(seat: Seat) {
+    const url = `/seats/${seat.id}/booking`;
+    if (seat.status === 'booked') {
+        router.delete(url, { preserveScroll: true });
+    } else {
+        router.post(url, {}, { preserveScroll: true });
+    }
 }
 
 export default function Index({ seats }: { seats: Seat[] }) {
-    const { toast } = usePage().flash;
+    const { toast, error } = usePage().flash;
 
     return (
         <main className="mx-auto max-w-xl p-6 text-[#1b1b18]">
@@ -33,6 +38,11 @@ export default function Index({ seats }: { seats: Seat[] }) {
             {typeof toast === 'string' && (
                 <p role="status" className="mb-4 rounded bg-gray-900 px-3 py-2 text-sm text-white">
                     {toast}
+                </p>
+            )}
+            {typeof error === 'string' && (
+                <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
+                    {error}
                 </p>
             )}
             <ul className="mb-4 flex gap-4 text-xs">
@@ -52,8 +62,8 @@ export default function Index({ seats }: { seats: Seat[] }) {
                         <button
                             key={seat.id}
                             type="button"
-                            onClick={() => book(seat)}
-                            disabled={seat.status !== 'free'}
+                            onClick={() => toggle(seat)}
+                            disabled={seat.status === 'held'}
                             aria-label={`${seat.label} — ${STATUS[seat.status].label}`}
                             title={`${seat.label} — ${STATUS[seat.status].label}`}
                             className={`rounded-md border py-2.5 text-center text-xs enabled:cursor-pointer enabled:hover:border-gray-900 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 ${STATUS[seat.status].className}`}

@@ -1,6 +1,37 @@
-use app::models::{Seat, SeatStatus};
+use app::models::{BookingError, Seat, SeatStatus};
 use laravel::model::create;
 use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn cancelling_a_booked_seat_frees_it(app: Application) -> laravel::Result<()> {
+    let seat = create!(Seat { label: "A1", row: "A", number: 1, status: SeatStatus::Booked }).await?;
+
+    app.delete(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
+
+    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Free);
+    Ok(())
+}
+
+#[laravel::test]
+async fn cancelling_a_free_seat_changes_nothing(app: Application) -> laravel::Result<()> {
+    let seat = create!(Seat { label: "A1", row: "A", number: 1 }).await?;
+
+    app.delete(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
+
+    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Free);
+    Ok(())
+}
+
+// Test thẳng logic của model, không qua HTTP ≈ unit test hàm thuần.
+#[laravel::test]
+async fn booking_errors_explain_why(_app: Application) -> laravel::Result<()> {
+    let held = create!(Seat { label: "C5", row: "C", number: 5, status: SeatStatus::Held }).await?;
+
+    assert_eq!(held.check_bookable(), Err(BookingError::Held("C5".into())));
+    assert_eq!(held.check_bookable().unwrap_err().to_string(), "Ghế C5 đang có người giữ");
+    assert_eq!(held.check_cancellable(), Err(BookingError::NotBooked("C5".into())));
+    Ok(())
+}
 
 #[laravel::test]
 async fn seats_page_lists_seats(app: Application) -> laravel::Result<()> {

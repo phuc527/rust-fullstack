@@ -3,17 +3,25 @@ use laravel::model::update;
 
 use crate::models::{Seat, SeatStatus};
 
-// "Đặt ghế" không phải CRUD của Seat → tách sub-resource `seat_bookings` với action `store`
-// thay vì thêm hàm `book` vào handlers/seats.rs.
-//
-// `seat: Seat` = route model binding: `{seat}` trong URL → framework tự `Seat::find`, không có thì 404.
-// `mut`: biến mặc định bất biến; `update!` cần sửa `seat` tại chỗ nên phải khai báo `mut`.
+// Sub-resource "booking" của Seat: tạo booking = `store` (POST), gỡ booking = `destroy` (DELETE).
+// `seat: Seat` = route model binding: `{seat}` trong URL → framework tự tìm, không có thì 404.
 pub async fn store(inertia: Inertia, mut seat: Seat) -> laravel::Result<HttpResponse> {
-    if !seat.is_free() {
-        return Ok(inertia.flash("toast", format!("Ghế {} không còn trống", seat.label)).back());
+    // `if let Err(e) = ...`: chỉ chạy khối khi là Err ≈ `catch (e)` nhưng không cần throw.
+    if let Err(error) = seat.check_bookable() {
+        return Ok(inertia.flash("error", error.to_string()).back());
     }
 
     update!(seat { status: SeatStatus::Booked }).await?;
 
     Ok(inertia.flash("toast", format!("Đã đặt ghế {}", seat.label)).back())
+}
+
+pub async fn destroy(inertia: Inertia, mut seat: Seat) -> laravel::Result<HttpResponse> {
+    if let Err(error) = seat.check_cancellable() {
+        return Ok(inertia.flash("error", error.to_string()).back());
+    }
+
+    update!(seat { status: SeatStatus::Free }).await?;
+
+    Ok(inertia.flash("toast", format!("Đã gỡ đặt ghế {}", seat.label)).back())
 }
