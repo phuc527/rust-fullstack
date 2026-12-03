@@ -1,4 +1,4 @@
-use app::models::{BookingError, Seat, SeatStatus, Show};
+use app::models::{BookingError, Seat, SeatStatus, Show, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -23,7 +23,10 @@ async fn seat(label: &str, status: SeatStatus) -> laravel::Result<Seat> {
 async fn booking_a_free_seat_marks_it_booked(app: Application) -> laravel::Result<()> {
     let seat = seat("A1", SeatStatus::Free).await?;
 
-    app.post(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
+    app.post(format!("/seats/{}/booking", seat.id))
+        .acting_as(&User::factory().create().await?)
+        .await
+        .assert_redirect();
 
     assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Booked);
     Ok(())
@@ -33,15 +36,35 @@ async fn booking_a_free_seat_marks_it_booked(app: Application) -> laravel::Resul
 async fn booking_a_held_seat_leaves_it_held(app: Application) -> laravel::Result<()> {
     let seat = seat("C5", SeatStatus::Held).await?;
 
-    app.post(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
+    app.post(format!("/seats/{}/booking", seat.id))
+        .acting_as(&User::factory().create().await?)
+        .await
+        .assert_redirect();
 
     assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Held);
     Ok(())
 }
 
 #[laravel::test]
-async fn booking_a_missing_seat_is_404(app: Application) {
-    app.post("/seats/999/booking").await.assert_not_found();
+async fn booking_a_missing_seat_is_404(app: Application) -> laravel::Result<()> {
+    app.post("/seats/999/booking")
+        .acting_as(&User::factory().create().await?)
+        .await
+        .assert_not_found();
+    Ok(())
+}
+
+// Khách chưa đăng nhập → middleware Authenticate chặn TRƯỚC handler, ghế không đổi.
+#[laravel::test]
+async fn guests_are_sent_to_login_and_seat_stays_free(app: Application) -> laravel::Result<()> {
+    let seat = seat("A1", SeatStatus::Free).await?;
+
+    app.post(format!("/seats/{}/booking", seat.id))
+        .await
+        .assert_redirect_to("/login");
+
+    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Free);
+    Ok(())
 }
 
 #[laravel::test]
@@ -49,6 +72,7 @@ async fn cancelling_a_booked_seat_frees_it(app: Application) -> laravel::Result<
     let seat = seat("A1", SeatStatus::Booked).await?;
 
     app.delete(format!("/seats/{}/booking", seat.id))
+        .acting_as(&User::factory().create().await?)
         .await
         .assert_redirect();
 
@@ -61,6 +85,7 @@ async fn cancelling_a_free_seat_changes_nothing(app: Application) -> laravel::Re
     let seat = seat("A1", SeatStatus::Free).await?;
 
     app.delete(format!("/seats/{}/booking", seat.id))
+        .acting_as(&User::factory().create().await?)
         .await
         .assert_redirect();
 

@@ -1,6 +1,8 @@
 // Danh sách suất chiếu. <Link> của Inertia ≈ <Link> của react-router: chuyển trang không reload.
 import { Link } from '@inertiajs/react';
 
+import AppLayout from '../../layouts/AppLayout';
+
 interface ShowCard {
     id: number;
     title: string;
@@ -12,8 +14,8 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full', timeSty
 
 export default function Index({ shows }: { shows: ShowCard[] }) {
     return (
-        <main className="mx-auto max-w-xl p-6 text-[#1b1b18]">
-            <h1 className="mb-4 text-xl font-semibold">Seatly — Suất chiếu</h1>
+        <AppLayout>
+            <h1 className="mb-4 text-xl font-semibold">Suất chiếu</h1>
             {shows.length === 0 ? (
                 <p className="text-sm text-gray-500">Chưa có suất chiếu. Chạy `laravel db:seed`.</p>
             ) : (
@@ -36,6 +38,6 @@ export default function Index({ shows }: { shows: ShowCard[] }) {
                     ))}
                 </ul>
             )}
-        </main>
+        </AppLayout>
     );
 }

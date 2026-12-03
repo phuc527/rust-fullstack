@@ -2,6 +2,8 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+import AppLayout from '../../layouts/AppLayout';
+
 type SeatStatus = 'free' | 'held' | 'booked';
 
 interface Seat {
@@ -51,8 +53,11 @@ export default function Show({ show, seats }: { show: Show; seats: Seat[] }) {
     }
 
     return (
-        <main className="mx-auto max-w-xl p-6 text-[#1b1b18]">
-            <Link href="/" className="rounded text-sm text-gray-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900">
+        <AppLayout>
+            <Link
+                href="/"
+                className="rounded text-sm text-gray-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+            >
                 ← Tất cả suất chiếu
             </Link>
             <h1 className="mt-2 text-xl font-semibold">{show.title}</h1>
@@ -101,6 +106,6 @@ export default function Show({ show, seats }: { show: Show; seats: Seat[] }) {
                     })}
                 </div>
             )}
-        </main>
+        </AppLayout>
     );
 }
