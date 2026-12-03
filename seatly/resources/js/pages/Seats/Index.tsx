@@ -1,4 +1,6 @@
 // View (V). Inertia: Rust gửi props, React render — không tự viết API + fetch.
+import { router, usePage } from '@inertiajs/react';
+
 type SeatStatus = 'free' | 'held' | 'booked';
 
 interface Seat {
@@ -16,10 +18,23 @@ const STATUS: Record<SeatStatus, { label: string; className: string }> = {
     booked: { label: 'Đã đặt', className: 'border-red-600 bg-red-600 text-white' },
 };
 
+// router.post: Inertia gửi request, handler redirect back → trang tự nhận props mới (ghế đổi màu).
+// ≈ fetch POST rồi refetch danh sách, nhưng không phải tự viết.
+function book(seat: Seat) {
+    router.post(`/seats/${seat.id}/booking`, {}, { preserveScroll: true });
+}
+
 export default function Index({ seats }: { seats: Seat[] }) {
+    const { toast } = usePage().flash;
+
     return (
         <main className="mx-auto max-w-xl p-6 text-[#1b1b18]">
             <h1 className="mb-4 text-xl font-semibold">Seatly</h1>
+            {typeof toast === 'string' && (
+                <p role="status" className="mb-4 rounded bg-gray-900 px-3 py-2 text-sm text-white">
+                    {toast}
+                </p>
+            )}
             <ul className="mb-4 flex gap-4 text-xs">
                 {(Object.keys(STATUS) as SeatStatus[]).map((status) => (
                     <li key={status} className="flex items-center gap-1.5">
@@ -34,13 +49,17 @@ export default function Index({ seats }: { seats: Seat[] }) {
             ) : (
                 <div className="grid grid-cols-10 gap-1.5">
                     {seats.map((seat) => (
-                        <div
+                        <button
                             key={seat.id}
+                            type="button"
+                            onClick={() => book(seat)}
+                            disabled={seat.status !== 'free'}
+                            aria-label={`${seat.label} — ${STATUS[seat.status].label}`}
                             title={`${seat.label} — ${STATUS[seat.status].label}`}
-                            className={`rounded-md border py-2.5 text-center text-xs ${STATUS[seat.status].className}`}
+                            className={`rounded-md border py-2.5 text-center text-xs enabled:cursor-pointer enabled:hover:border-gray-900 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 ${STATUS[seat.status].className}`}
                         >
                             {seat.label}
-                        </div>
+                        </button>
                     ))}
                 </div>
             )}

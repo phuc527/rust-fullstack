@@ -16,6 +16,13 @@ pub struct Seat {
     pub updated_at: Timestamp,
 }
 
+impl Seat {
+    // `&self` = MƯỢN để đọc, không lấy quyền sở hữu → caller vẫn dùng `seat` sau đó.
+    pub fn is_free(&self) -> bool {
+        self.status == SeatStatus::Free
+    }
+}
+
 // enum ≈ TS union 'free' | 'held' | 'booked', nhưng `match` bắt buộc xử lý đủ mọi trường hợp.
 // Derive `Enum`: lưu vào cột text bằng tên serde ("free", "held", "booked").
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
