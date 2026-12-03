@@ -1,5 +1,5 @@
-// View (V). Inertia: Rust gửi props, React render — không tự viết API + fetch.
-import { router, usePage } from '@inertiajs/react';
+// Sơ đồ ghế của 1 suất chiếu.
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 type SeatStatus = 'free' | 'held' | 'booked';
@@ -12,6 +12,12 @@ interface Seat {
     status: SeatStatus;
 }
 
+interface Show {
+    id: number;
+    title: string;
+    starts_at: string;
+}
+
 // Record<SeatStatus, ...>: thiếu 1 trạng thái là TS báo lỗi (giống `match` đủ case của Rust).
 const STATUS: Record<SeatStatus, { label: string; className: string }> = {
     free: { label: 'Trống', className: 'border-gray-400 bg-white' },
@@ -19,7 +25,9 @@ const STATUS: Record<SeatStatus, { label: string; className: string }> = {
     booked: { label: 'Đã đặt', className: 'border-red-600 bg-red-600 text-white' },
 };
 
-export default function Index({ seats }: { seats: Seat[] }) {
+const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full', timeStyle: 'short' });
+
+export default function Show({ show, seats }: { show: Show; seats: Seat[] }) {
     const { toast, error } = usePage().flash;
     // Optimistic UI: đổi màu NGAY khi click, không đợi server. Server trả về → props mới thay thế;
     // server từ chối → props cũ giữ nguyên → ghế tự "rollback" về màu thật.
@@ -44,7 +52,11 @@ export default function Index({ seats }: { seats: Seat[] }) {
 
     return (
         <main className="mx-auto max-w-xl p-6 text-[#1b1b18]">
-            <h1 className="mb-4 text-xl font-semibold">Seatly</h1>
+            <Link href="/" className="rounded text-sm text-gray-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900">
+                ← Tất cả suất chiếu
+            </Link>
+            <h1 className="mt-2 text-xl font-semibold">{show.title}</h1>
+            <p className="mb-4 text-sm text-gray-600">{dateFormat.format(new Date(show.starts_at))}</p>
             {typeof toast === 'string' && (
                 <p role="status" className="mb-4 rounded bg-gray-900 px-3 py-2 text-sm text-white">
                     {toast}
@@ -65,7 +77,7 @@ export default function Index({ seats }: { seats: Seat[] }) {
             </ul>
             <div className="mb-4 rounded bg-gray-100 py-1 text-center text-xs tracking-[.2em]">MÀN HÌNH</div>
             {seats.length === 0 ? (
-                <p className="text-sm text-gray-500">Chưa có ghế. Chạy `laravel db:seed`.</p>
+                <p className="text-sm text-gray-500">Suất này chưa có ghế.</p>
             ) : (
                 <div className="grid grid-cols-10 gap-1.5">
                     {seats.map((seat) => {

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[model]
 pub struct Seat {
     pub id: i64,
+    pub show_id: i64,
     pub label: String,
     pub row: String,
     pub number: i32,

@@ -18,7 +18,7 @@ nvm use 26.13.1   # Node LTS mới
 | 3 ✅ | `POST /seats/{seat}/booking` (sub-resource), route model binding | Click ghế → đặt (`router.post`) | ownership, borrow, `Result` | ⭐⭐ |
 | 4 ✅ | Gỡ đặt (`DELETE`), lỗi 409/404 qua `abort` | Flash lỗi | error handling, `?`, trait | ⭐⭐ |
 | 5 ✅ | Transaction + khóa hàng chống đặt trùng | Optimistic UI + rollback | transaction, concurrency | ⭐⭐⭐ |
-| 6 | Model `Show` (suất chiếu) 1-n `Seat` | Danh sách suất → sơ đồ ghế | relationships, generics | ⭐⭐⭐ |
+| 6 ✅ | Model `Show` (suất chiếu) 1-n `Seat` | Danh sách suất → sơ đồ ghế | relationships, generics | ⭐⭐⭐ |
 | 7 | Đăng ký / đăng nhập (auth có sẵn) | Form login | `Authenticated<User>`, policy | ⭐⭐⭐ |
 | 8 | Validation `Valid<T>`, đặt nhiều ghế 1 order | Giỏ ghế, tổng tiền | `#[laravel::input]`, collections | ⭐⭐⭐ |
 | 9 | "Vé của tôi" + policy chỉ chủ vé được gỡ | Trang vé của tôi | authorization, traits | ⭐⭐⭐ |

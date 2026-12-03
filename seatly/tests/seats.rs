@@ -1,16 +1,52 @@
-use app::models::{BookingError, Seat, SeatStatus};
+use app::models::{BookingError, Seat, SeatStatus, Show};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-#[laravel::test]
-async fn cancelling_a_booked_seat_frees_it(app: Application) -> laravel::Result<()> {
-    let seat = create!(Seat {
-        label: "A1",
-        row: "A",
-        number: 1,
-        status: SeatStatus::Booked
+// Ghế bắt buộc thuộc 1 suất → helper tạo suất rồi tạo ghế qua quan hệ `show.seats()`.
+async fn seat(label: &str, status: SeatStatus) -> laravel::Result<Seat> {
+    let show = create!(Show {
+        title: "Test",
+        starts_at: laravel::now()
     })
     .await?;
+
+    create!(show.seats() {
+        label,
+        row: &label[..1],
+        number: 1,
+        status
+    })
+    .await
+}
+
+#[laravel::test]
+async fn booking_a_free_seat_marks_it_booked(app: Application) -> laravel::Result<()> {
+    let seat = seat("A1", SeatStatus::Free).await?;
+
+    app.post(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
+
+    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Booked);
+    Ok(())
+}
+
+#[laravel::test]
+async fn booking_a_held_seat_leaves_it_held(app: Application) -> laravel::Result<()> {
+    let seat = seat("C5", SeatStatus::Held).await?;
+
+    app.post(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
+
+    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Held);
+    Ok(())
+}
+
+#[laravel::test]
+async fn booking_a_missing_seat_is_404(app: Application) {
+    app.post("/seats/999/booking").await.assert_not_found();
+}
+
+#[laravel::test]
+async fn cancelling_a_booked_seat_frees_it(app: Application) -> laravel::Result<()> {
+    let seat = seat("A1", SeatStatus::Booked).await?;
 
     app.delete(format!("/seats/{}/booking", seat.id))
         .await
@@ -22,12 +58,7 @@ async fn cancelling_a_booked_seat_frees_it(app: Application) -> laravel::Result<
 
 #[laravel::test]
 async fn cancelling_a_free_seat_changes_nothing(app: Application) -> laravel::Result<()> {
-    let seat = create!(Seat {
-        label: "A1",
-        row: "A",
-        number: 1
-    })
-    .await?;
+    let seat = seat("A1", SeatStatus::Free).await?;
 
     app.delete(format!("/seats/{}/booking", seat.id))
         .await
@@ -42,12 +73,7 @@ async fn cancelling_a_free_seat_changes_nothing(app: Application) -> laravel::Re
 // phần đó kiểm bằng tay (xem docs/day05.md).
 #[laravel::test]
 async fn second_booking_of_same_seat_is_rejected(_app: Application) -> laravel::Result<()> {
-    let seat = create!(Seat {
-        label: "A1",
-        row: "A",
-        number: 1
-    })
-    .await?;
+    let seat = seat("A1", SeatStatus::Free).await?;
 
     assert!(Seat::book(seat.id).await?.is_ok());
     assert_eq!(
@@ -60,13 +86,7 @@ async fn second_booking_of_same_seat_is_rejected(_app: Application) -> laravel::
 // Test thẳng logic của model, không qua HTTP ≈ unit test hàm thuần.
 #[laravel::test]
 async fn booking_errors_explain_why(_app: Application) -> laravel::Result<()> {
-    let held = create!(Seat {
-        label: "C5",
-        row: "C",
-        number: 5,
-        status: SeatStatus::Held
-    })
-    .await?;
+    let held = seat("C5", SeatStatus::Held).await?;
 
     assert_eq!(held.check_bookable(), Err(BookingError::Held("C5".into())));
     assert_eq!(
@@ -74,78 +94,5 @@ async fn booking_errors_explain_why(_app: Application) -> laravel::Result<()> {
         "Ghế C5 đang có người giữ"
     );
     assert_eq!(held.check_cancellable(), Err(BookingError::NotBooked("C5".into())));
-    Ok(())
-}
-
-#[laravel::test]
-async fn seats_page_lists_seats(app: Application) -> laravel::Result<()> {
-    create!(Seat {
-        label: "A1",
-        row: "A",
-        number: 1
-    })
-    .await?;
-
-    app.get("/seats")
-        .await
-        .assert_inertia()
-        .component("Seats/Index")
-        .equals("seats.0.label", "A1")
-        .equals("seats.0.status", "free");
-
-    Ok(())
-}
-
-#[laravel::test]
-async fn booking_a_free_seat_marks_it_booked(app: Application) -> laravel::Result<()> {
-    let seat = create!(Seat {
-        label: "A1",
-        row: "A",
-        number: 1
-    })
-    .await?;
-
-    app.post(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
-
-    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Booked);
-    Ok(())
-}
-
-#[laravel::test]
-async fn booking_a_held_seat_leaves_it_held(app: Application) -> laravel::Result<()> {
-    let seat = create!(Seat {
-        label: "C5",
-        row: "C",
-        number: 5,
-        status: SeatStatus::Held
-    })
-    .await?;
-
-    app.post(format!("/seats/{}/booking", seat.id)).await.assert_redirect();
-
-    assert_eq!(Seat::find_or_fail(seat.id).await?.status, SeatStatus::Held);
-    Ok(())
-}
-
-#[laravel::test]
-async fn booking_a_missing_seat_is_404(app: Application) {
-    app.post("/seats/999/booking").await.assert_not_found();
-}
-
-#[laravel::test]
-async fn seat_status_is_sent_as_lowercase_text(app: Application) -> laravel::Result<()> {
-    create!(Seat {
-        label: "C5",
-        row: "C",
-        number: 5,
-        status: SeatStatus::Held
-    })
-    .await?;
-
-    app.get("/seats")
-        .await
-        .assert_inertia()
-        .equals("seats.0.status", "held");
-
     Ok(())
 }

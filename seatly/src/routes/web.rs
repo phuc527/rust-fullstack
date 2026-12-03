@@ -1,11 +1,11 @@
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{seat_bookings, seats, welcome};
+use crate::http::handlers::{seat_bookings, shows, welcome};
 
 pub fn routes(route: &mut Router) {
-    route.get("/", seats::index);
-    route.get("/seats", seats::index);
+    route.get("/", shows::index);
+    route.get("/shows/{show}", shows::show);
     route.post("/seats/{seat}/booking", seat_bookings::store);
     route.delete("/seats/{seat}/booking", seat_bookings::destroy);
     route.get("/welcome", welcome::show);
