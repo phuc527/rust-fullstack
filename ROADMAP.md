@@ -1,31 +1,32 @@
-# Seatly — học Rust fullstack, mỗi ngày 1 bản code chạy được
+# Seatly — học Rust fullstack với Laravel for Rust (beta)
 
-Mỗi ngày = 1 thư mục `days/dayXX/` **đầy đủ code** (api Axum + web Leptos + Docker), tăng dần độ khó.
-Cách học: đọc `README.md` của ngày → đọc code (có comment so với Node) → `docker compose up --build` → trả lời "Tự kiểm tra".
+Mỗi ngày = 1 thư mục `days/dayXX/`, là một app Laravel for Rust **đầy đủ**, copy từ ngày trước rồi thêm phần mới.
+Cách học: đọc `README.md` của ngày → đọc code → `laravel dev` → trả lời "Tự kiểm tra".
 
-Stack: **Axum** · **Leptos (WASM)** · **Postgres + sqlx** (từ Day 8) · **nginx** · **Docker Compose**
+Stack: **Laravel for Rust** (MVC: model · handler · Inertia page) · **Inertia + React/TS + Tailwind** · **Postgres (Docker)**
 
-| Day | Backend (api) | Frontend (web) | Khái niệm Rust chính | Level |
+Chuẩn bị 1 lần:
+```sh
+docker run -d --name seatly-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=laravel -p 5432:5432 -v seatly-pg:/var/lib/postgresql/data postgres:17
+nvm use 26.13.1   # Node LTS mới
+```
+
+| Day | Backend (Rust) | Frontend (Inertia React) | Khái niệm chính | Level |
 |---|---|---|---|---|
-| 1 ✅ | `GET /api/health` | Trang gọi API, hiện status | cargo, async, Option, WASM | ⭐ |
-| 2 ✅ | `GET /api/seats` trả lưới 5×10 (`struct Seat` + serde) | Render lưới ghế, loading/lỗi | struct, Vec, iterator, serde, Result, props, **module/layout production** | ⭐ |
-| 3 ✅ | `POST /api/seats/{id}/book`, state `Arc<Mutex>` | Click ghế → đặt, đổi màu | ownership, borrow, `&mut`, signal set | ⭐⭐ |
-| 4 | `enum SeatStatus {Free, Held, Booked}` | Màu theo status, chú thích | enum, `match`, exhaustive | ⭐⭐ |
-| 5 | `AppError` → 404/409, `IntoResponse` | Hiện lỗi "ghế đã có người đặt" | `Result`, `?`, trait | ⭐⭐ |
-| 6 | Workspace + crate `shared` (type dùng chung FE/BE) | Dùng `shared::Seat`, bỏ type trùng | modules, crates, workspace | ⭐⭐ |
-| 7 | Unit test domain | Component tách file (`SeatGrid`, `Seat`) | test, props, `impl Trait` | ⭐⭐ |
-| 8 | Postgres + sqlx + migration | Loading/error state đẹp hơn | async DB, pool, `Suspense` | ⭐⭐⭐ |
-| 9 | Transaction `FOR UPDATE` chống đặt trùng | Optimistic update + rollback khi 409 | transaction, concurrency | ⭐⭐⭐ |
-| 10 | Nhiều event (suất chiếu), quan hệ 1-n | Router: danh sách event → sơ đồ ghế | `leptos_router`, params | ⭐⭐⭐ |
-| 11 | Chọn nhiều ghế, 1 order nhiều ghế | Giỏ ghế, tổng tiền | collections, `HashSet`, lifetimes | ⭐⭐⭐ |
-| 12 | Register/login: argon2 + JWT, extractor `AuthUser` | Form login, lưu token, guard route | custom extractor, trait impl | ⭐⭐⭐⭐ |
-| 13 | "Vé của tôi" | Trang vé của tôi | generics, `FromRow` | ⭐⭐⭐ |
-| 14 | Hold ghế 5 phút + job nhả ghế (`tokio::spawn`) | Đồng hồ đếm ngược | tasks, interval, `Send` | ⭐⭐⭐⭐ |
-| 15 | WebSocket + `broadcast` channel | Ghế realtime giữa các tab | channels, `Arc`, streams | ⭐⭐⭐⭐ |
-| 16 | Validation, rate limit (`tower`), `tracing` | Form validation | middleware, Layer | ⭐⭐⭐⭐ |
-| 17 | Integration test (`sqlx::test`) + load test (`oha`) vs bản Node | — | test async, benchmark | ⭐⭐⭐⭐ |
-| 18 | Admin: tạo event, phân quyền | Trang admin | enum role, trait bound | ⭐⭐⭐⭐ |
-| 19 | `cargo-chef`, distroless, image < 30MB | — | build tối ưu | ⭐⭐⭐ |
-| 20 | **SSR**: Axum + Leptos chung 1 binary (`cargo-leptos`) | Server functions, hydrate | SSR, `#[server]` | ⭐⭐⭐⭐⭐ |
+| 1 ✅ | Migration `seats`, model `Seat`, seeder 5×10, `GET /seats` | Trang lưới ghế | MVC, `#[model]`, migration, seeder, `async`/`?` | ⭐ |
+| 2 | `enum SeatStatus` (cột enum) | Màu theo trạng thái + chú thích | enum, `match`, serde | ⭐⭐ |
+| 3 | `POST /seats/{seat}/booking` (sub-resource), route model binding | Click ghế → đặt (`router.post`) | ownership, borrow, `Result` | ⭐⭐ |
+| 4 | Gỡ đặt (`DELETE`), lỗi 409/404 qua `abort` | Flash lỗi | error handling, `?`, trait | ⭐⭐ |
+| 5 | Transaction + khóa hàng chống đặt trùng | Optimistic UI + rollback | transaction, concurrency | ⭐⭐⭐ |
+| 6 | Model `Show` (suất chiếu) 1-n `Seat` | Danh sách suất → sơ đồ ghế | relationships, generics | ⭐⭐⭐ |
+| 7 | Đăng ký / đăng nhập (auth có sẵn) | Form login | `Authenticated<User>`, policy | ⭐⭐⭐ |
+| 8 | Validation `Valid<T>`, đặt nhiều ghế 1 order | Giỏ ghế, tổng tiền | `#[laravel::input]`, collections | ⭐⭐⭐ |
+| 9 | "Vé của tôi" + policy chỉ chủ vé được gỡ | Trang vé của tôi | authorization, traits | ⭐⭐⭐ |
+| 10 | Hold ghế 5 phút + queued job nhả ghế | Đồng hồ đếm ngược | queues, scheduling | ⭐⭐⭐⭐ |
+| 11 | Broadcasting: ghế realtime | Ghế cập nhật giữa các tab | events, channels | ⭐⭐⭐⭐ |
+| 12 | Rate limiting, tracing, mail xác nhận vé | — | middleware, mail | ⭐⭐⭐⭐ |
+| 13 | Feature test + factories đầy đủ | — | testing | ⭐⭐⭐ |
+| 14 | Admin: tạo suất chiếu, phân quyền | Trang admin | enum role, gates | ⭐⭐⭐⭐ |
+| 15 | Build production + Docker image | SSR (`INERTIA_SSR`) | deploy | ⭐⭐⭐⭐ |
 
-Mỗi ngày nhắn **"day X"** → tôi tạo `days/dayXX/` dựa trên day trước + README giải thích phần mới.
+Mỗi ngày nhắn **"ngày kế"** → tạo `days/dayXX/` từ ngày trước + README giải thích phần mới.

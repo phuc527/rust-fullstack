@@ -2,5 +2,6 @@
   "rust-analyzer.linkedProjects": [
     "days/day03/api/Cargo.toml",
     "days/day03/web/Cargo.toml"
-  ]
+  ],
+  "python.terminal.useEnvFile": true
 }

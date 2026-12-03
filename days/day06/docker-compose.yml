@@ -1,8 +1,0 @@
-services:
-  # context = cả day06 để Docker thấy được folder shared/ (path dep "../shared").
-  api:
-    build: { context: ., dockerfile: api/Dockerfile }
-  web:
-    build: { context: ., dockerfile: web/Dockerfile }
-    ports: ["8080:80"]
-    depends_on: [api]
