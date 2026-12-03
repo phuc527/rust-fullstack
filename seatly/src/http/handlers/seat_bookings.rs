@@ -1,27 +1,21 @@
 use laravel::inertia::{HttpResponse, Inertia};
-use laravel::model::update;
 
-use crate::models::{Seat, SeatStatus};
+use crate::models::Seat;
 
 // Sub-resource "booking" của Seat: tạo booking = `store` (POST), gỡ booking = `destroy` (DELETE).
-// `seat: Seat` = route model binding: `{seat}` trong URL → framework tự tìm, không có thì 404.
-pub async fn store(inertia: Inertia, mut seat: Seat) -> laravel::Result<HttpResponse> {
-    // `if let Err(e) = ...`: chỉ chạy khối khi là Err ≈ `catch (e)` nhưng không cần throw.
-    if let Err(error) = seat.check_bookable() {
-        return Ok(inertia.flash("error", error.to_string()).back());
-    }
-
-    update!(seat { status: SeatStatus::Booked }).await?;
-
-    Ok(inertia.flash("toast", format!("Đã đặt ghế {}", seat.label)).back())
+// `seat: Seat` = route model binding → 404 nếu không có. Việc đặt/gỡ thật nằm trong
+// Seat::book / Seat::cancel (transaction + khóa hàng), handler chỉ dịch kết quả ra flash.
+pub async fn store(inertia: Inertia, seat: Seat) -> laravel::Result<HttpResponse> {
+    // `?` bóc lớp ngoài (lỗi hệ thống → 500); `match` xử lý lớp trong (lỗi nghiệp vụ).
+    Ok(match Seat::book(seat.id).await? {
+        Ok(seat) => inertia.flash("toast", format!("Đã đặt ghế {}", seat.label)).back(),
+        Err(error) => inertia.flash("error", error.to_string()).back(),
+    })
 }
 
-pub async fn destroy(inertia: Inertia, mut seat: Seat) -> laravel::Result<HttpResponse> {
-    if let Err(error) = seat.check_cancellable() {
-        return Ok(inertia.flash("error", error.to_string()).back());
-    }
-
-    update!(seat { status: SeatStatus::Free }).await?;
-
-    Ok(inertia.flash("toast", format!("Đã gỡ đặt ghế {}", seat.label)).back())
+pub async fn destroy(inertia: Inertia, seat: Seat) -> laravel::Result<HttpResponse> {
+    Ok(match Seat::cancel(seat.id).await? {
+        Ok(seat) => inertia.flash("toast", format!("Đã gỡ đặt ghế {}", seat.label)).back(),
+        Err(error) => inertia.flash("error", error.to_string()).back(),
+    })
 }

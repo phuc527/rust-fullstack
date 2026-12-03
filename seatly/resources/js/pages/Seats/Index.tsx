@@ -1,5 +1,6 @@
 // View (V). Inertia: Rust gửi props, React render — không tự viết API + fetch.
 import { router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 type SeatStatus = 'free' | 'held' | 'booked';
 
@@ -18,19 +19,28 @@ const STATUS: Record<SeatStatus, { label: string; className: string }> = {
     booked: { label: 'Đã đặt', className: 'border-red-600 bg-red-600 text-white' },
 };
 
-// Ghế trống → POST (đặt), ghế đã đặt → DELETE (gỡ). Handler redirect back → trang tự nhận props mới.
-// ≈ fetch POST/DELETE rồi refetch danh sách, nhưng không phải tự viết.
-function toggle(seat: Seat) {
-    const url = `/seats/${seat.id}/booking`;
-    if (seat.status === 'booked') {
-        router.delete(url, { preserveScroll: true });
-    } else {
-        router.post(url, {}, { preserveScroll: true });
-    }
-}
-
 export default function Index({ seats }: { seats: Seat[] }) {
     const { toast, error } = usePage().flash;
+    // Optimistic UI: đổi màu NGAY khi click, không đợi server. Server trả về → props mới thay thế;
+    // server từ chối → props cũ giữ nguyên → ghế tự "rollback" về màu thật.
+    const [pending, setPending] = useState<Record<number, SeatStatus>>({});
+
+    // Ghế trống → POST (đặt), ghế đã đặt → DELETE (gỡ). Handler redirect back → trang tự nhận props mới.
+    function toggle(seat: Seat) {
+        const url = `/seats/${seat.id}/booking`;
+        const options = {
+            preserveScroll: true,
+            onFinish: () => setPending(({ [seat.id]: _done, ...rest }) => rest),
+        };
+
+        if (seat.status === 'booked') {
+            setPending((p) => ({ ...p, [seat.id]: 'free' }));
+            router.delete(url, options);
+        } else {
+            setPending((p) => ({ ...p, [seat.id]: 'booked' }));
+            router.post(url, {}, options);
+        }
+    }
 
     return (
         <main className="mx-auto max-w-xl p-6 text-[#1b1b18]">
@@ -58,19 +68,25 @@ export default function Index({ seats }: { seats: Seat[] }) {
                 <p className="text-sm text-gray-500">Chưa có ghế. Chạy `laravel db:seed`.</p>
             ) : (
                 <div className="grid grid-cols-10 gap-1.5">
-                    {seats.map((seat) => (
-                        <button
-                            key={seat.id}
-                            type="button"
-                            onClick={() => toggle(seat)}
-                            disabled={seat.status === 'held'}
-                            aria-label={`${seat.label} — ${STATUS[seat.status].label}`}
-                            title={`${seat.label} — ${STATUS[seat.status].label}`}
-                            className={`rounded-md border py-2.5 text-center text-xs enabled:cursor-pointer enabled:hover:border-gray-900 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 ${STATUS[seat.status].className}`}
-                        >
-                            {seat.label}
-                        </button>
-                    ))}
+                    {seats.map((seat) => {
+                        const isPending = seat.id in pending;
+                        const status = pending[seat.id] ?? seat.status;
+
+                        return (
+                            <button
+                                key={seat.id}
+                                type="button"
+                                onClick={() => toggle(seat)}
+                                disabled={status === 'held' || isPending}
+                                aria-busy={isPending}
+                                aria-label={`${seat.label} — ${STATUS[status].label}`}
+                                title={`${seat.label} — ${STATUS[status].label}`}
+                                className={`rounded-md border py-2.5 text-center text-xs enabled:cursor-pointer enabled:hover:border-gray-900 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 ${isPending ? 'opacity-60' : ''} ${STATUS[status].className}`}
+                            >
+                                {seat.label}
+                            </button>
+                        );
+                    })}
                 </div>
             )}
         </main>
